@@ -1,19 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import {
-  Send,
-  Mail,
-  MapPin,
-  Copy,
-  Check,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
-import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
+import { Send, Mail, Copy, Check, AlertCircle, CheckCircle2 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
-import MagneticButton from "./MagneticButton";
+import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -22,9 +12,7 @@ export default function Contact() {
     subject: "",
     message: "",
   });
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
-    "idle"
-  );
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -34,12 +22,19 @@ export default function Contact() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API unavailable
+      setStatus("error");
+      setStatusMsg(`Could not copy automatically. Email: ${PROFILE.email}`);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setStatus("error");
+      setStatusMsg("Please fill out your name, email, and message.");
+      return;
+    }
+
     setStatus("submitting");
     setStatusMsg("");
 
@@ -51,10 +46,10 @@ export default function Contact() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          _subject: form.subject || `Portfolio Inquiry from ${form.name}`,
-          message: form.message,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          _subject: form.subject.trim() || `Portfolio message from ${form.name.trim()}`,
+          message: form.message.trim(),
         }),
       });
 
@@ -62,144 +57,104 @@ export default function Contact() {
 
       if (!response.ok || (data && data.success === "false")) {
         throw new Error(
-          data?.message || "Unable to send message right now. Please try email directly."
+          data?.message || `Failed to send. Please email ${PROFILE.email} directly.`
         );
       }
 
       setStatus("success");
-      setStatusMsg(
-        "Your message has been sent to Suraj's inbox. Thank you for reaching out!"
-      );
+      setStatusMsg("Message sent. Thanks for reaching out—I'll reply soon.");
       setForm({ name: "", email: "", subject: "", message: "" });
     } catch (err) {
       setStatus("error");
       setStatusMsg(
         err instanceof Error
           ? err.message
-          : "Network error while sending. Please email sk920232967@gmail.com directly."
+          : `Network error. Please email ${PROFILE.email} directly.`
       );
     }
   };
 
   return (
-    <section id="contact" className="relative bg-white py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12">
-          {/* Left Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            className="min-w-0 lg:col-span-5"
-          >
-            <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#5C5C5C] uppercase">
-              <span className="inline-block h-[2px] w-6 bg-[#FF4D1C]" />
-              Contact Me
+    <section id="contact" className="scroll-mt-20 py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-5">
+            <p className="font-mono text-xs tracking-wider text-[#F97316] uppercase">
+              05 / Contact
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl lg:text-5xl">
-              Have an Idea?{" "}
-              <span className="font-serif font-normal italic text-[#FF4D1C]">
-                Let&apos;s Build Something Amazing.
-              </span>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
+              Get in Touch
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#5C5C5C]">
-              Whether it&apos;s an AI-powered application, a modern web experience, or an
-              internship opportunity, I&apos;d love to hear from you.
+            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+              Open to internships, entry-level AI/web roles, and project collaborations.
+              Send a message below or reach out directly via email.
             </p>
 
-            {/* Contact Info Cards */}
-            <div className="mt-8 space-y-4">
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-[#F8F7F4] p-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF4D1C] text-white">
-                    <Mail className="h-5 w-5" />
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#27272A] bg-[#111113] p-3.5">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="flex min-w-0 items-center gap-2.5 text-sm text-[#FAFAFA] hover:text-[#F97316]"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[#F97316]" />
+                  <span className="truncate font-mono text-xs sm:text-sm">
+                    {PROFILE.email}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#5C5C5C] uppercase">Email</p>
-                    <a
-                      href={`mailto:${PROFILE.email}`}
-                      className="block truncate font-display text-sm font-bold text-[#111111] hover:text-[#FF4D1C] sm:text-base"
-                    >
-                      {PROFILE.email}
-                    </a>
-                  </div>
-                </div>
+                </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
-                  aria-label="Copy email address"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46]"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
                       Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" />
                       Copy
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="flex items-center gap-3.5 rounded-2xl border border-black/10 bg-[#F8F7F4] p-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111111] text-white">
-                  <MapPin className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-[#5C5C5C] uppercase">
-                    Location
-                  </p>
-                  <p className="font-display text-sm font-bold text-[#111111] sm:text-base">
-                    {PROFILE.location}
-                  </p>
-                </div>
+              <div className="flex gap-3">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-[#111113] py-2.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46]"
+                >
+                  <GitHubIcon className="h-4 w-4" />
+                  GitHub
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-[#111113] py-2.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46]"
+                >
+                  <LinkedInIcon className="h-4 w-4" />
+                  LinkedIn
+                </a>
               </div>
             </div>
+          </div>
 
-            {/* Social Links */}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-[#111111] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
-              >
-                <LinkedInIcon className="h-4 w-4" />
-                LinkedIn
-              </a>
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-[#111111] transition-colors hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-              >
-                <GitHubIcon className="h-4 w-4" />
-                GitHub
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            className="min-w-0 lg:col-span-7"
-          >
+          <div className="min-w-0 lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className="rounded-[32px] border border-black/10 bg-[#F8F7F4] p-6 shadow-[0_20px_50px_rgba(0,0,0,0.04)] sm:p-10"
+              className="rounded-xl border border-[#27272A] bg-[#111113] p-5 sm:p-6"
             >
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="mb-2 block text-xs font-bold tracking-wider text-[#111111] uppercase"
+                    className="mb-1.5 block font-mono text-xs text-[#A1A1AA]"
                   >
-                    Your Name
+                    Name
                   </label>
                   <input
                     id="contact-name"
@@ -208,17 +163,16 @@ export default function Contact() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="John Doe"
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm text-[#111111] placeholder:text-[#5C5C5C]/60 focus:border-[#FF4D1C] focus:outline-none"
+                    placeholder="Your name"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#F97316] focus:outline-none"
                   />
                 </div>
-
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="mb-2 block text-xs font-bold tracking-wider text-[#111111] uppercase"
+                    className="mb-1.5 block font-mono text-xs text-[#A1A1AA]"
                   >
-                    Email Address
+                    Email
                   </label>
                   <input
                     id="contact-email"
@@ -228,15 +182,15 @@ export default function Contact() {
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm text-[#111111] placeholder:text-[#5C5C5C]/60 focus:border-[#FF4D1C] focus:outline-none"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#F97316] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="mt-5">
+              <div className="mt-4">
                 <label
                   htmlFor="contact-subject"
-                  className="mb-2 block text-xs font-bold tracking-wider text-[#111111] uppercase"
+                  className="mb-1.5 block font-mono text-xs text-[#A1A1AA]"
                 >
                   Subject
                 </label>
@@ -244,61 +198,56 @@ export default function Contact() {
                   id="contact-subject"
                   name="subject"
                   type="text"
-                  required
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  placeholder="AI Project Collaboration / Internship Inquiry"
-                  className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm text-[#111111] placeholder:text-[#5C5C5C]/60 focus:border-[#FF4D1C] focus:outline-none"
+                  placeholder="Internship / Collaboration"
+                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#F97316] focus:outline-none"
                 />
               </div>
 
-              <div className="mt-5">
+              <div className="mt-4">
                 <label
                   htmlFor="contact-message"
-                  className="mb-2 block text-xs font-bold tracking-wider text-[#111111] uppercase"
+                  className="mb-1.5 block font-mono text-xs text-[#A1A1AA]"
                 >
                   Message
                 </label>
                 <textarea
                   id="contact-message"
                   name="message"
-                  rows={5}
+                  rows={4}
                   required
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Tell me about your idea, project, or opportunity..."
-                  className="w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm text-[#111111] placeholder:text-[#5C5C5C]/60 focus:border-[#FF4D1C] focus:outline-none"
+                  placeholder="Write your message..."
+                  className="w-full resize-none rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#F97316] focus:outline-none"
                 />
               </div>
 
               {status === "success" && (
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-50 p-4 text-sm text-emerald-800">
+                <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{statusMsg}</span>
                 </div>
               )}
 
               {status === "error" && (
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-red-500/30 bg-red-50 p-4 text-sm text-red-800">
+                <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{statusMsg}</span>
                 </div>
               )}
 
-              <div className="mt-6">
-                <MagneticButton>
-                  <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="inline-flex items-center gap-3 rounded-full bg-[#111111] px-8 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#FF4D1C] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {status === "submitting" ? "Sending..." : "Send Message"}
-                    <Send className="h-4 w-4" />
-                  </button>
-                </MagneticButton>
-              </div>
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {status === "submitting" ? "Sending..." : "Send Message"}
+                <Send className="h-3.5 w-3.5" />
+              </button>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

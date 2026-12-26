@@ -2,25 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Suraj Kumar — Aspiring AI Engineer & Creative Developer",
+  title: "Suraj Kumar — AIML Student & Developer",
   description:
-    "Personal portfolio of Suraj Kumar — B.Tech AI & ML student, aspiring AI Engineer, and creative web developer building intelligent applications and modern web experiences.",
-  keywords: [
-    "Suraj Kumar",
-    "AI Engineer",
-    "B.Tech AIML",
-    "Creative Developer",
-    "Portfolio",
-    "Python",
-    "TypeScript",
-    "Next.js",
-    "Google Gemini",
-  ],
+    "Personal portfolio of Suraj Kumar, a 2nd-year B.Tech AIML student building practical AI assistants, web applications, and Python utilities.",
   authors: [{ name: "Suraj Kumar" }],
   openGraph: {
-    title: "Suraj Kumar — Aspiring AI Engineer & Creative Developer",
+    title: "Suraj Kumar — AIML Student & Developer",
     description:
-      "Building modern web experiences, intelligent applications, and AI-powered solutions.",
+      "2nd-year B.Tech AIML student building practical AI assistants, web apps, and Python utilities.",
     type: "website",
   },
 };
@@ -31,16 +20,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-white text-[#111111] antialiased">
+      <body className="min-h-screen bg-[#09090B] text-[#FAFAFA] antialiased">
         {children}
       </body>
     </html>
